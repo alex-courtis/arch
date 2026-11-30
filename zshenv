@@ -68,3 +68,10 @@ export XKB_DEFAULT_OPTIONS="caps:escape,grp:alt_caps_toggle"
 if [ "$(whence luarocks)" ]; then
 	eval "$(luarocks path)"
 fi
+
+if [ "${USER}" != "root" ]; then
+	# "global" installs
+	export NPM_CONFIG_PREFIX="${HOME}/.local"
+	export NPM_CONFIG_CACHE="${HOME}/.cache/npm"
+fi
+
