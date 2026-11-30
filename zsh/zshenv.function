@@ -96,12 +96,16 @@ function h2d {
 	echo "$(( 16#${1#0[Xx]} ))"
 }
 
-function d2h {
-	echo "$(( [##16] ${1} ))"
+function h2o {
+	echo "$(( [##8] 16#${1#0[Xx]} ))"
 }
 
-function o2d {
-	echo "$(( 8#${1} ))"
+function h2b {
+	echo "$(( [##2] 16#${1#0[Xx]} ))"
+}
+
+function d2h {
+	echo "$(( [##16] ${1} ))"
 }
 
 function d2o {
@@ -112,11 +116,27 @@ function d2b {
 	echo "$(( [##2] ${1} ))"
 }
 
-function h2b {
-	echo "$(( [##2] 16#${1#0[Xx]} ))"
+function o2h {
+	echo "$(( [##16] 8#${1} ))"
+}
+
+function o2d {
+	echo "$(( 8#${1} ))"
+}
+
+function o2b {
+	echo "$(( [##2] 8#${1} ))"
 }
 
 function b2h {
 	echo "$(( [##16] 2#${1} ))"
+}
+
+function b2d {
+	echo "$(( 2#${1} ))"
+}
+
+function b2o {
+	echo "$(( [##8] 2#${1} ))"
 }
 
