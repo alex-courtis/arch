@@ -19,7 +19,7 @@ Use the standard [Arch installation guide](https://wiki.archlinux.org/index.php/
     + [Root](#root)
     + [Boot](#boot-1)
     + [Home](#home)
-    + [Docker](#docker)
+    + [Docker (containerd)](#docker-containerd)
 - [Installation](#installation)
   * [Bootstrap](#bootstrap)
   * [Setup /etc/fstab](#setup-etcfstab)
@@ -27,10 +27,6 @@ Use the standard [Arch installation guide](https://wiki.archlinux.org/index.php/
   * [Basic Packages](#basic-packages)
   * [Pacman Config](#pacman-config)
   * [Locale And Time](#locale-and-time)
-  * [Networking](#networking)
-    + [Optional: NetworkManager Profile](#optional-networkmanager-profile)
-    + [Optional: Disable ipv6](#optional-disable-ipv6)
-    + [Optional: Disable NetworkManager Wait](#optional-disable-networkmanager-wait)
   * [Virtual Console](#virtual-console)
   * [Microcode](#microcode)
   * [SSD Trimming](#ssd-trimming)
@@ -42,9 +38,18 @@ Use the standard [Arch installation guide](https://wiki.archlinux.org/index.php/
       - [memtest86+](#memtest86)
       - [UEFI Shell](#uefi-shell)
     + [Option 2: EFI Boot Stub](#option-2-efi-boot-stub)
+      - [Linux](#linux)
+      - [Memtest86+](#memtest86)
+      - [Check](#check)
+      - [Remove Entries](#remove-entries)
+      - [Set Order](#set-order)
   * [Reboot](#reboot)
 - [Post Install](#post-install)
   * [Set Hostname](#set-hostname)
+  * [Networking](#networking)
+    + [Optional: NetworkManager Profile](#optional-networkmanager-profile)
+    + [Optional: Disable ipv6](#optional-disable-ipv6)
+    + [Optional: Disable NetworkManager Wait](#optional-disable-networkmanager-wait)
   * [Enable NTP Sync](#enable-ntp-sync)
   * [Disable Watchdog](#disable-watchdog)
   * [yay Package Manager](#yay-package-manager)
@@ -166,12 +171,12 @@ mkdir /mnt/home
 mount /dev/nvme0n1p4 /mnt/home
 ```
 
-#### Docker
+#### Docker (containerd)
 
 ```sh
-mkfs.ext4 /dev/nvme0n1p5 -L docker
-mkdir -p /mnt/var/lib/docker
-mount /dev/nvme0n1p5 /mnt/var/lib/docker
+mkfs.ext4 /dev/nvme0n1p5 -L containerd
+mkdir -p /mnt/var/lib/containerd
+mount /dev/nvme0n1p5 /mnt/var/lib/containerd
 ```
 
 ## Installation
@@ -488,7 +493,7 @@ Cleanly reboot:
 ```sh
 exit
 swapoff /dev/nvme0n1p2
-umount /mnt/var/lib/docker
+umount /mnt/var/lib/containerd
 umount /mnt/home
 umount /mnt/boot
 umount /mnt
