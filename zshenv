@@ -1,5 +1,5 @@
 typeset -U path
-path=(~/bin ~/.local/bin ~/.cargo/bin $path)
+path=(~/bin ~/.local/bin ~/.cargo/bin /srv/clanker/bin $path)
 
 export UNAME="$(uname)"
 
