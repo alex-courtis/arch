@@ -2,5 +2,7 @@
 save_dir=$HOME/.ss
 save_filename_format=%Y%m%d_%H%M%S-swappy.png
 show_panel=true
+line_size=2
+text_size=24
+text_font=monospace
 paint_mode=rectangle
-show_decorations=false
