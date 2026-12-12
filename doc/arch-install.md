@@ -600,6 +600,7 @@ neovim
 nfs-utils
 pacman-contrib
 pwgen
+qmk-udev
 rcm
 ripgrep
 rsync
