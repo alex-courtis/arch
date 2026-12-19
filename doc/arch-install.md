@@ -698,7 +698,6 @@ lua51
 luarocks
 meson
 ninja
-nodejs-markdown-toc
 shellcheck-bin
 stylua
 tree-sitter-cli
