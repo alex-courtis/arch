@@ -127,7 +127,7 @@ function M.qf_height(data)
   if data.file == "quickfix" then
     local winid = vim.fn.bufwinid(data.buf)
     if winid ~= -1 then
-      vim.api.nvim_win_set_height(winid, 15)
+      vim.api.nvim_win_resize(winid, -1, 15, {})
     end
   end
 end
