@@ -76,7 +76,7 @@ end
 ---- filter origin, lua builtins and same line targets
 ---- always jump to first target
 ---@param method string
----@param opts? vim.lsp.LocationOpts
+---@param opts? vim.lsp.ListOpts
 local function get_locations(method, opts)
 
   local api = vim.api
