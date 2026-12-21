@@ -1,3 +1,5 @@
+-- TODO replace the whole thing with vim.lsp.ListOpts.on_list
+
 local M = {}
 
 local FUNCTION_TYPES = {
@@ -14,7 +16,7 @@ local FUNCTION_TYPES = {
 -- Location Jumping
 --
 
---- @type vim.lsp.LocationOpts
+--- @type vim.lsp.ListOpts
 local opts_default = {
   reuse_win = true,
 }
@@ -280,26 +282,26 @@ end
 
 --- Jumps to the declaration of the symbol under the cursor.
 --- @note Many servers do not implement this method. Generally, see |vim.lsp.buf.definition()| instead.
---- @param opts? vim.lsp.LocationOpts
+--- @param opts? vim.lsp.ListOpts
 function M.declaration(opts)
   get_locations(vim.lsp.protocol.Methods.textDocument_declaration, opts or opts_default)
 end
 
 --- Jumps to the definition of the symbol under the cursor.
---- @param opts? vim.lsp.LocationOpts
+--- @param opts? vim.lsp.ListOpts
 function M.definition(opts)
   get_locations(vim.lsp.protocol.Methods.textDocument_definition, opts or opts_default)
 end
 
 --- Jumps to the definition of the type of the symbol under the cursor.
---- @param opts? vim.lsp.LocationOpts
+--- @param opts? vim.lsp.ListOpts
 function M.type_definition(opts)
   get_locations(vim.lsp.protocol.Methods.textDocument_typeDefinition, opts or opts_default)
 end
 
 --- Lists all the implementations for the symbol under the cursor in the
 --- quickfix window.
---- @param opts? vim.lsp.LocationOpts
+--- @param opts? vim.lsp.ListOpts
 function M.implementation(opts)
   get_locations(vim.lsp.protocol.Methods.textDocument_implementation, opts or opts_default)
 end
