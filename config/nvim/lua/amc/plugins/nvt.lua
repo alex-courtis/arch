@@ -166,6 +166,17 @@ local config = {
   sync_root_with_cwd = true,
   prefer_startup_root = true,
   on_attach = on_attach,
+  sort = {
+    sorter = function(nodes)
+      if #nodes > 0 and nodes[1].absolute_path:find("test/nvt/func", 1, true) then
+        table.sort(nodes, function(a, b)
+          return a.name <= b.name
+        end)
+      else
+        return "name"
+      end
+    end,
+  },
   view = {
     width = {
       max = get_view_width_max,
