@@ -1,0 +1,27 @@
+#!/usr/bin/env sh
+
+set -e
+
+src_root="${HOME}/src/neovim"
+bin_suffix="build/bin/nvim"
+
+# getopts will interfere with other args
+if [ $# -ge 2 ] && [ "${1}" = "-t" ]; then
+	export DIR_NVIM_SRC="${src_root}/${2}"
+	shift 2
+elif [ "${1}" = "-h" ]; then
+	echo "Usage: ${0} [-t tag] ..."
+	echo "  uses ${src_root}/<tag>/${bin_suffix}"
+	echo "   or"
+	echo "  \$DIR_NVIM_SRC/${bin_suffix}"
+	exit 0
+fi
+
+if [ -z "${DIR_NVIM_SRC}" ]; then
+	echo "\$DIR_NVIM_SRC not set and -t not passed" 1>&2
+	exit 1
+fi
+
+export VIMRUNTIME="${DIR_NVIM_SRC}/runtime"
+
+"${DIR_NVIM_SRC}/${bin_suffix}" "$@"
