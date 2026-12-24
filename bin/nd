@@ -1,125 +1,21 @@
-#!/bin/zsh
+#!/usr/bin/env sh
 
-TEMPLATE="${XDG_CONFIG_HOME}/nvim/nd-template.lua"
+set -e
 
-ROOT="/tmp/nd"
-CONFIG="${ROOT}/config/nvim"
-LOCAL="${ROOT}/local/share/nvim"
+. nd-env
 
-INIT="${CONFIG}/nd.lua"
+tag="stable"
 
-PACKPATH="${LOCAL}/site"
+if [ $# -ge 2 ] && [ "${1}" = "-t" ]; then
+	tag="${2}"
+	shift 2
+fi
 
-function edit() {
-	cd "${CONFIG}"
-	vi "${INIT}"
+launch() {
+	nvimt -t "${tag}" -nu "${nd_init}" ${@}
 }
 
-function clean() {
-	# don't remove config to preserve an edit session in that directory
-	rm -rf "${CONFIG}/*"
-	rm -rf "${LOCAL}"
-}
-
-function init() {
-
-	# pick source
-	if [ -z "${1}" ]; then
-		SRC="${HOME}/src/nvim-tree/master"
-	elif [ -d "${1}" ]; then
-		SRC="${1}"
-	else
-		SRC="${HOME}/src/nvim-tree/${1}"
-	fi
-
-	if [ ! -d "${SRC}" ]; then
-		echo "${SRC} inexistent"
-		exit 1
-	fi
-
-	# create
-	clean
-	mkdir -p "${CONFIG}" "${LOCAL}"
-	cp "${TEMPLATE}" "${INIT}"
-
-	# style
-	cp "${SRC}/.editorconfig" "${CONFIG}"
-
-	# luals from nvim-tree, add it as a library, to the "as" directory specified in packer config
-	cp "${SRC}/.luarc.json" "${CONFIG}"
-	sed -i -e "
-		s#\"library\": \[#\"library\": \[ \"${LOCAL}/site/pack/packer/start/nvim-tree.lua.dev\",#
-	" "${CONFIG}/.luarc.json"
-
-	# nvim-tree plugin path
-	sed -i -e "
-		s#-- NVIM_TREE_DIR#{ \"${SRC}\", as = \"nvim-tree.lua.dev\", },#
-	" "${INIT}"
-
-	begin="config-default-start"
-	end="config-default-end"
-	inject="config-default-injection-placeholder"
-
-	# scrape config.default, indented at 2
-	sed -n -E "/${begin}/,/${end}/{ /${begin}/d; /${end}/d; p; }" "${SRC}/lua/nvim-tree/config.lua" > /tmp/config.default.2.lua
-
-	# inject then remove the placeholder
-	sed -i -E "/${inject}/r /tmp/config.default.2.lua" "${INIT}"
-	sed -i -E "/${inject}/d" "${INIT}"
-
-	begin="BEGIN_ON_ATTACH_DEFAULT"
-	end="END_ON_ATTACH_DEFAULT"
-	inject="on-attach-default-injection-placeholder"
-
-	# scrape ON_ATTACH_DEFAULT, indented at 2
-	sed -n -E "/${begin}/,/${end}/{ /${begin}/d; /${end}/d; p; }" "${SRC}/lua/nvim-tree/keymap.lua" > /tmp/ON_ATTACH_DEFAULT.lua
-
-	# inject then remove the placeholder
-	sed -i -E "/${inject}/r /tmp/ON_ATTACH_DEFAULT.lua" "${INIT}"
-	sed -i -E "/${inject}/d" "${INIT}"
-
-	# link M.on_attach
-	sed -i -e "
-		s/on_attach = .*,/on_attach = M.on_attach,/g
-	" "${INIT}"
-
-	# enable logging
-	sed -i -e "
-		/log = {/{
-			n
-			s/enable = false/enable = true/
-		}
-		s/truncate = false/truncate = true/
-		s/dev = false/dev = true/
-	" "${INIT}"
-
-	# enable diagnostics
-	sed -i -e "
-		/diagnostics = {/{
-			n
-			s/enable = false/enable = true/
-		}
-	" "${INIT}"
-
-	# enable multi_instance
-	sed -i -e "
-		s/multi_instance = .*,/multi_instance = true,/
-	" "${INIT}"
-}
-
-case "${1}" in
-	"edit")
-		edit
-		;;
-	"clean")
-		clean
-		;;
-	"init")
-		init "${2}"
-		${NVIM-vi} -nu "${INIT}"
-		;;
-	*)
-		${NVIM-vi} -nu "${INIT}" ${@}
-		;;
-esac
+# run it twice when bootstrapping
+[ ! -d "${nd_local}/site/pack/packer" ] && launch ${@}
+launch ${@}
 

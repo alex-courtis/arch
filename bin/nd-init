@@ -1,0 +1,85 @@
+#!/usr/bin/env sh
+
+set -e
+
+. nd-env
+
+# pick source
+if [ -z "${1}" ]; then
+	nd_src="${HOME}/src/nvim-tree/master"
+elif [ -d "${1}" ]; then
+	nd_src="${1}"
+else
+	nd_src="${HOME}/src/nvim-tree/${1}"
+fi
+
+if [ ! -d "${nd_src}" ]; then
+	echo "${nd_src} inexistent"
+	exit 1
+fi
+
+# don't remove config to preserve an edit session in that directory
+rm -rf "${nd_local}"
+
+# create
+mkdir -p "${nd_config}" "${nd_local}"
+cp "${XDG_CONFIG_HOME}/nvim/nd-template.lua" "${nd_init}"
+
+# style
+cp "${nd_src}/.editorconfig" "${nd_config}"
+
+# luals from nvim-tree, add it as a library, to the "as" directory specified in packer config
+cp "${nd_src}/.luarc.json" "${nd_config}"
+sed -i -e "
+	s#\"library\": \[#\"library\": \[ \"${nd_local}/site/pack/packer/start/nvim-tree.lua.dev\",#
+" "${nd_config}/.luarc.json"
+
+# nvim-tree plugin path
+sed -i -e "
+	s#-- NVIM_TREE_DIR#{ \"${nd_src}\", as = \"nvim-tree.lua.dev\", },#
+" "${nd_init}"
+
+begin="config-default-start"
+end="config-default-end"
+inject="config-default-injection-placeholder"
+
+# scrape config.default, indented at 2
+sed -n -E "/${begin}/,/${end}/{ /${begin}/d; /${end}/d; p; }" "${nd_src}/lua/nvim-tree/config.lua" > /tmp/config.default.2.lua
+
+# inject then remove the placeholder
+sed -i -E "/${inject}/r /tmp/config.default.2.lua" "${nd_init}"
+sed -i -E "/${inject}/d" "${nd_init}"
+
+begin="BEGIN_ON_ATTACH_DEFAULT"
+end="END_ON_ATTACH_DEFAULT"
+inject="on-attach-default-injection-placeholder"
+
+# scrape ON_ATTACH_DEFAULT, indented at 2
+sed -n -E "/${begin}/,/${end}/{ /${begin}/d; /${end}/d; p; }" "${nd_src}/lua/nvim-tree/keymap.lua" > /tmp/ON_ATTACH_DEFAULT.lua
+
+# inject then remove the placeholder
+sed -i -E "/${inject}/r /tmp/ON_ATTACH_DEFAULT.lua" "${nd_init}"
+sed -i -E "/${inject}/d" "${nd_init}"
+
+# link M.on_attach
+sed -i -e "
+	s/on_attach = .*,/on_attach = M.on_attach,/g
+" "${nd_init}"
+
+# enable logging
+sed -i -e "
+	/log = {/{
+		n
+		s/enable = false/enable = true/
+	}
+	s/truncate = false/truncate = true/
+	s/dev = false/dev = true/
+" "${nd_init}"
+
+# enable diagnostics
+sed -i -e "
+	/diagnostics = {/{
+		n
+		s/enable = false/enable = true/
+	}
+" "${nd_init}"

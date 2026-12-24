@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+
+set -e
+
+. nd-env
+
+# pick up nd .luarc and .editorconfig
+cd "${nd_config}"
+
+vi "${nd_init}"

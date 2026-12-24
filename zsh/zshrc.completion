@@ -26,16 +26,5 @@ _git-dsw() { _git-diff }
 _git-dsu() { _git-diff }
 _git-dsuw() { _git-diff }
 
-_nd () {
-	case "${CURRENT}" in
-		2)
-			_arguments -C "1: :(init edit clean)"
-			;;
-		3)
-			if [[ "${words[2]}" == "init" ]]; then
-				_files -/ -W "${HOME}/src/nvim-tree/"
-			fi
-			;;
-	esac
-}
-compdef _nd nd
+_nd-init () { _files -/ -W "${HOME}/src/nvim-tree/" }
+compdef _nd-init nd-init

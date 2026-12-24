@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+
+export nd_root="/tmp/nd"
+
+export nd_config="${nd_root}/config/nvim"
+export nd_local="${nd_root}/local/share/nvim"
+
+export nd_init="${nd_config}/nd.lua"
