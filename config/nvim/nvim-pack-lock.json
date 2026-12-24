@@ -9,7 +9,7 @@
       "src": "https://github.com/lewis6991/gitsigns.nvim.git"
     },
     "hexmode": {
-      "rev": "550cae65fdbd06d61d757dc6fe5a9be5be2e3ef4",
+      "rev": "6cfee11fa3134eaf75434a5d27797a2b41df98e0",
       "src": "https://github.com/fidian/hexmode.git"
     },
     "json5.vim": {
@@ -37,7 +37,7 @@
       "src": "https://github.com/nvim-tree/nvim-tree.lua"
     },
     "nvim-treesitter": {
-      "rev": "ac130d8d0b6bbcd7e1bb77c350790739557b224b",
+      "rev": "0ea9b65612c28ea189430686c57c37df9b0b9551",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter.git"
     },
     "nvim-web-devicons": {
