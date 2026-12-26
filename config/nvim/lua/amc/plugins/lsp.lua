@@ -1,4 +1,5 @@
 local locations = require("amc.locations")
+local log = require("amc.log")
 
 local M = {}
 
@@ -198,9 +199,14 @@ vim.lsp.config.jsonls = {
 }
 vim.lsp.enable("jsonls")
 
+
 --
 -- lua
 --
+
+--- global workspace.library, not available at runtime, read from .luarc.json
+local luals_workspace_libs = {}
+
 ---@type vim.lsp.Config
 vim.lsp.config.lua_ls = {
   on_attach = build_on_attach("lua_ls"),
@@ -216,27 +222,71 @@ vim.lsp.config.lua_ls = {
     }
   },
 
-  -- disable all diagnostics and other libraries when in a plugin
   on_init = function(client)
-    if client.workspace_folders then
-      local path = client.workspace_folders[1].name
-      if not path:match(vim.fn.stdpath("data") .. "/site/pack.*") then
-        return
+    log.line("on_init client.root_dir=%s client.id=%s", vim.inspect(client.root_dir), vim.inspect(client.id))
+
+    if not client.root_dir then
+      return
+    end
+
+    -- find all workspace.library and add their absolute paths to luals_workspace_libs
+    local file = io.open(vim.fs.joinpath(client.root_dir, ".luarc.json"), "r")
+    if file then
+      local content = file:read("*all")
+      file:close()
+      if content and content ~= "" then
+        local ok, data = pcall(vim.json.decode, content)
+        if ok then
+          if data and data.workspace and data.workspace.library then
+            for _, l in pairs(data.workspace.library) do
+              local path = vim.fs.abspath(vim.fs.normalize(l))
+              luals_workspace_libs[path] = true
+              -- TODO need a way to remove the /lua that's added by... something, maybe hardcoded
+              luals_workspace_libs[path:gsub("/lua$", "")] = true
+            end
+          end
+        end
+      end
+    end
+    log.line("luals_workspace_libs=%s", vim.inspect(luals_workspace_libs))
+
+    local disable_diagnostics = false
+
+    -- disable all diagnostics for any embedded workspaces
+    for _, c in ipairs(vim.lsp.get_clients({ name = "lua_ls" })) do
+      if c.id ~= client.id and client.root_dir:find(c.root_dir, nil, true) == 1 then
+        log.line("on_attach disabling diagnostics for embedded root %s", client.root_dir)
+        disable_diagnostics = true
       end
     end
 
-    client.config.settings.Lua = vim.tbl_deep_extend("force", client.config.settings.Lua --[[@as vim.lsp.ClientConfig]], {
-      diagnostics = {
-        enable = false,
-      },
-      workspace = {
-        checkThirdParty = false,
-        library = {
-          vim.env.VIMRUNTIME,
+    -- disable all diagnostics for any workspace.library
+    if client.root_dir then
+      for l, _ in pairs(luals_workspace_libs) do
+        if client.root_dir:find(l, nil, true) == 1 then
+          log.line("on_attach disabling diagnostics for workspace.library root %s", client.root_dir)
+          disable_diagnostics = true
+        end
+      end
+    end
+
+    -- disable all diagnostics for nvim plugins
+    if client.workspace_folders then
+      local path = client.workspace_folders[1].name
+      if path:match(vim.fn.stdpath("data") .. "/site/pack.*") then
+        log.line("on_attach disabling diagnostics for plugin root %s", client.root_dir)
+        disable_diagnostics = true
+      end
+    end
+
+    if disable_diagnostics then
+      client.config.settings.Lua = vim.tbl_deep_extend("force", client.config.settings.Lua --[[@as vim.lsp.ClientConfig]], {
+        diagnostics = {
+          enable = false,
         },
-      },
-    })
-  end,
+      })
+    end
+  end
 }
 vim.lsp.enable("lua_ls")
 
