@@ -203,41 +203,39 @@ vim.lsp.enable("jsonls")
 -- lua
 --
 
----workspace.library by root as client id may change
+---workspace.library by root
+-- absolute paths with env variables resolved
 ---@type table<string, table<string, boolean>>
 local luals_wslib_by_root = {}
 
 ---@type vim.lsp.Config
 vim.lsp.config.lua_ls = {
   on_attach = build_on_attach("lua_ls", function(client, _)
-
     ---@type lspconfig.settings.lua_ls
     local settings = client.settings
 
-    -- diagnostics not disabled, disable them if we are in a workspace.library
-    if not settings.Lua.diagnostics or settings.Lua.diagnostics.enable then
-      local disable_diagnostics = false
-
+    ---disable diagnostics if this client is another client's workspace.library
+    -- matches if the root contains the library; root is usually at a higher level
+    local function disable_lib_diagnostics()
+      if settings.Lua.diagnostics and settings.Lua.diagnostics.enable == false then
+        return
+      end
       for root, libs in pairs(luals_wslib_by_root) do
-        -- match it to another client's lib
         if root ~= client.root_dir then
           for l, _ in pairs(libs) do
-            -- root contains the library; good enough as root will usually be at a higher level
             if l:find(client.root_dir, nil, true) == 1 then
-              disable_diagnostics = true
+              vim.notify(string.format("lua_ls disabling diagnostics for workspace.library root %s", client.root_dir), vim.log.levels.WARN)
+              settings.Lua.diagnostics = settings.Lua.diagnostics or {}
+              settings.Lua.diagnostics.enable = false
+              client:notify(vim.lsp.protocol.Methods.workspace_didChangeConfiguration)
+              return
             end
           end
         end
       end
-
-      -- disable diagnostics it in the active Config and notify lsp to update
-      if disable_diagnostics then
-        vim.notify(string.format("lua_ls disabling diagnostics for workspace.library root %s", client.root_dir), vim.log.levels.WARN)
-        settings.Lua.diagnostics = settings.Lua.diagnostics or {}
-        settings.Lua.diagnostics.enable = false
-        client:notify(vim.lsp.protocol.Methods.workspace_didChangeConfiguration)
-      end
     end
+
+    disable_lib_diagnostics()
   end),
 
   ---@type lspconfig.settings.lua_ls
@@ -262,7 +260,6 @@ vim.lsp.config.lua_ls = {
     end
 
     -- find all workspace.library in luarc and (re)populate luals_wslib_by_root
-    -- this is the only practical way as workspace libs are not exposed
     local file = io.open(vim.fs.joinpath(client.root_dir, ".luarc.json"), "r")
     if file then
       local content = file:read("*all")
@@ -273,8 +270,6 @@ vim.lsp.config.lua_ls = {
           if data and data.workspace and data.workspace.library then
             luals_wslib_by_root[client.root_dir] = {}
             for _, l in pairs(data.workspace.library) do
-
-              -- canonical path with env variables resolved
               local path = vim.fs.abspath(vim.fs.normalize(l))
               luals_wslib_by_root[client.root_dir][path] = true
             end
