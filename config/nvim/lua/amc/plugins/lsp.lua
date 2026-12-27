@@ -217,7 +217,7 @@ vim.lsp.config.lua_ls = {
     ---disable diagnostics if this client is another client's workspace.library
     -- matches if the root contains the library; root is usually at a higher level
     local function disable_lib_diagnostics()
-      if settings.Lua.diagnostics and settings.Lua.diagnostics.enable == false then
+      if not client.root_dir or settings.Lua.diagnostics and settings.Lua.diagnostics.enable == false then
         return
       end
       for root, libs in pairs(luals_wslib_by_root) do
